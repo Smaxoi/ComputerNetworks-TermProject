@@ -1,0 +1,6 @@
+# 下載測試輸出與暫存檔
+download/
+out/
+*.part
+.webdl_state.txt
+*.o
