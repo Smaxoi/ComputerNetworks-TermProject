@@ -133,13 +133,16 @@ void ProgressScreen::render() {
          " | 平均速度 " + formatBytes(static_cast<uint64_t>(averageSpeed)) + "/s");
     line(divider);
 
-    const int nameWidth = std::max(20, width - 66);
+    const int nameWidth = std::max(20, width - 79);
     line("\x1b[1m 下載中的物件\x1b[0m");
-    line("   " + fitWidth("檔案", nameWidth) + " " + fitWidth("進度", 18) + "  " + padLeft("已下載 / 總大小", 21) +
+    line("   " + fitWidth("檔案", nameWidth) + " " + fitWidth("類型", 12) + " " + fitWidth("進度", 18) + "  " + padLeft("已下載 / 總大小", 21) +
          "  " + padLeft("速度", 11) + "  " + padLeft("剩餘時間", 8));
     if (s.active.empty()) line("   （目前沒有下載中的物件）");
     for (const ActiveDownload& d : s.active) {
         std::string progress, sizeText, speedText, etaText = "--:--";
+        // 物件類型取自 Content-Type（去掉 ; charset=... 等參數）
+        std::string type = trim(d.contentType.substr(0, d.contentType.find(';')));
+        if (type.empty()) type = "-";
         if (!d.connected) {
             progress = fitWidth("連線中...", 18);
             sizeText = "-";
@@ -155,7 +158,8 @@ void ProgressScreen::render() {
                 etaText = formatDuration((d.total - static_cast<double>(d.received)) / d.speed);
             }
         }
-        line("   " + fitWidth(d.name, nameWidth) + " " + progress + "  " + padLeft(sizeText, 21) + "  " +
+        line("   " + fitWidth(d.name, nameWidth) + " " + fitWidth(type, 12) + " " + progress + "  " +
+             padLeft(sizeText, 21) + "  " +
              padLeft(speedText, 11) + "  " + padLeft(etaText, 8));
     }
     line(divider);

@@ -217,7 +217,13 @@ void printSummary(Downloader& downloader) {
     print("下載完成！共下載 " + std::to_string(s.completed) + " 個檔案（" + formatBytes(s.savedBytes) + "），略過 " +
           std::to_string(s.skipped) + " 個，失敗 " + std::to_string(s.failed) + " 個，耗時 " +
           formatDuration(s.elapsedSeconds) + "。\n");
-    print("離線瀏覽請開啟：" + downloader.entryPagePath() + "\n");
+    if (s.failed > 0) {
+        print("有 " + std::to_string(s.failed) + " 個物件下載失敗（原因見上方最近紀錄），以相同輸出目錄再次執行並選擇 [C] 繼續下載即可重試。\n");
+    }
+    std::error_code ec;
+    if (fs::exists(pathFromUtf8(downloader.entryPagePath()), ec)) {  // 起始網頁有成功儲存才顯示
+        print("離線瀏覽請開啟：" + downloader.entryPagePath() + "\n");
+    }
 }
 
 }  // namespace
